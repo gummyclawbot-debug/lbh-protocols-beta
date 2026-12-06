@@ -118,18 +118,20 @@ Keep the verified Adult IV Medication beta release stable and continue reconcili
 - Verified commit `865c0557ed40a5e0f6a59703d96d5047f6589d23` deployed only to beta as `dpl_4wrSasYYTU7TMKdZB8QxP2WrcABS`. Canonical beta and exact PDF passed production checks.
 - Protected legacy remained unchanged on `dpl_9B425JWD4PwPnxKM3sUQDPvfuXMa`, 213,467 bytes, SHA-256 `7c884c4657835598e68103e2fc77c6bc180f4553cb0ffee73933c7fcc359c795`.
 
-## 2026-12-05 — Antibiotic Coverages tab (Phase 1 shipping to beta)
+## 2026-12-06 — Antibiotic Coverages tab (Phase 1 live on beta)
 - Jarvis requested a new **Abx Coverage** teaching tab and will keep adding class briefs incrementally. Phase 1 = cephalosporin generations from his ICU pharmacist 90-second brief.
 - Provenance is **educational brief / staff teaching**, explicitly **not** LBH board/P&T protocol PDF. UI badges and `ANTIBIOTIC_COVERAGE_META` state this.
 - Implementation: `src/lib/antibiotic-coverage-data.ts` (+ tests), nav id `abx-coverage`, visual spectrum arc + agent cards + coverage matrix in `calculator-views.tsx`. NAV length 16.
 - Content pinned from brief: gens 1–5, cephamycins, BLI combos including meropenem-vaborbactam as listed, and a generic “newer cephalosporin / CRE” placeholder until he names the agent.
-- Local gates before ship: lint, typecheck, 99 tests, production build passed. No package.json change. Secret scan clean on feature files. Jarvis ordered live beta push.
-- Does not touch board-source protocol tabs, PDFs, or protected legacy.
+- Verified commit `47722805c9a0b3122ae5f533e15c1bb35b81a000` deployed only to beta as `dpl_8YmnexHtHMt9289h5yAiMG2yo8u3` (project `lbh-protocols-beta`). Canonical `https://lbh-protocols-beta.vercel.app` shows Abx Coverage nav + home tile; production JS bundle contains cefazolin / Educational brief payload.
+- Gates: lint, typecheck, 99 tests, production build. Secret scan clean on feature files. No package.json change.
+- Protected legacy remained unchanged: 213,467 bytes, SHA-256 `7c884c4657835598e68103e2fc77c6bc180f4553cb0ffee73933c7fcc359c795`.
+- Does not touch board-source protocol tabs or PDFs.
 
 ## Exact next actions
-1. Commit/push feature branch and deploy only to `lbh-protocols-beta`; verify Abx Coverage on canonical beta.
-2. Re-probe protected legacy byte identity (213,467 / `7c884c4657835598e68103e2fc77c6bc180f4553cb0ffee73933c7fcc359c795`).
-3. Await next antibiotic class brief to append; continue board PDFs one at a time for governed tabs.
+1. Await next antibiotic class brief to append to Abx Coverage.
+2. Continue awaiting authoritative board PDFs for remaining governed protocol tabs one at a time.
+3. Keep the protected legacy response baseline at 213,467 bytes / SHA-256 `7c884c4657835598e68103e2fc77c6bc180f4553cb0ffee73933c7fcc359c795` until an explicitly authorized legacy change.
 
 ## Hazards
 - Never link, deploy, alias, or promote against `lbh-protocols` legacy.

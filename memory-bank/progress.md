@@ -2,7 +2,7 @@
 
 ## Working
 - Next.js 16 / React 19 beta application with responsive dark/light UI.
-- Shared patient profile, 13 clinical calculator/reference areas, and a source-document References area.
+- Shared patient profile, clinical calculator/reference areas (including educational Abx Coverage), and a source-document References area.
 - Public beta is live at `lbh-protocols-beta.vercel.app`.
 - Protected legacy remains separately live and intentionally outside the beta development path.
 - GitHub source is available and canonical local clone is under `Developer/jarvis/active`.
@@ -16,9 +16,10 @@
 - Independent pre-commit review; documentation freshness findings resolved.
 
 ## Current phase
-- Do Not Tube, January 2026 Therapeutic Substitution, January 2026 Do Not Crush, April 2024 IV-to-Enteral Appendix A, and January 2026 Formulary Medications with Restrictions are released and production-verified on beta.
+- Do Not Tube, January 2026 Therapeutic Substitution, January 2026 Do Not Crush, April 2024 IV-to-Enteral Appendix A, January 2026 Formulary Medications with Restrictions, Adult/Pediatric IV Medication, and Phase 1 educational Antibiotic Coverages (cephalosporins) are released and production-verified on beta.
 
 ## Remaining
+- Expand Abx Coverage with additional antibiotic classes as Jarvis provides teaching briefs.
 - Reconcile the remaining clinical tabs with authoritative source/protocol provenance one document at a time.
 - Add version/review metadata for clinical content.
 - Expand boundary and invalid-input tests before changing behavior.
@@ -55,3 +56,4 @@
 - 2026-08-14: ingested the approved 37-page April 2026 Adult IV Medication policy as 230 source rows/229 logical medications with fail-closed unit/route/product resolution, unchanged public PDF, blank Pediatric mode, and visible `LBH protocol` branding. Exact tree `a2b94dd9eaeb6ecac0857492a21004f7cbd08a25` received final GO; commit `c5a9618` deployed only to beta as `dpl_2HLF7zmKyBWmeHX621vjwWYbWHG1`. Canonical behavior/PDF/mobile checks passed and protected legacy remained byte-identical.
 - 2026-08-14: delayed accessibility evidence identified a narrow WCAG AA defect in 12px IV route abbreviations caused by `opacity-75` (about 3.36:1 light / 4.09:1 dark). Added a regression and removed opacity from route abbreviations/source markers. Exact hotfix tree `2633d275506d4c728ef18f37560cb7ab263e134d` passed 80 tests and independent review; verified commit `1fb27eb` deployed only to beta as `dpl_D2uYNv6dw7GcoGfSTRxUD4uLWZeg`. Production contrast measured 5.73:1 light / 6.19:1 dark for IVPB and 13.77:1 / 13.40:1 for source markers; Axe/mobile/PDF checks passed and protected legacy remained byte-identical.
 - 2026-08-15: ingested the approved 32-page April 2026 Pediatric IV Medication policy inside the existing IV Meds Adult/Pediatric toggle. Preserved the 400,287-byte PDF (SHA-256 `be9b5065dfe2d18a5d1a3c32ee6d0dfc772eaff8eeb70a8ae549282f55805351`), generated 197 source-faithful rows/293 marked routes, isolated Pediatric units/resolution/source/alerts from Adult, and excluded Adult Appendix B. Initial review correctly blocked permissive Chlorpromazine handling and mobile Patient Profile precedence; both were fixed. Corrected tree `0926c4904a0c40a199eb2da488034ec25f77ef4b` received three independent PASS verdicts and passed 94 tests/full gates. Verified commit `865c055` deployed only to beta as `dpl_4wrSasYYTU7TMKdZB8QxP2WrcABS`; canonical UI/PDF/desktop/mobile/References checks passed. Protected legacy remained unchanged on `dpl_9B425JWD4PwPnxKM3sUQDPvfuXMa`, 213,467 bytes, SHA-256 `7c884c4657835598e68103e2fc77c6bc180f4553cb0ffee73933c7fcc359c795`.
+- 2026-12-06: shipped Phase 1 educational **Antibiotic Coverages** tab (cephalosporin generations from Jarvis ICU pharmacist brief; not board/P&T protocol). NAV `abx-coverage`, spectrum arc, searchable generation cards, coverage matrix. Gates: lint, typecheck, 99 tests, production build. Verified commit `4772280` deployed only to beta as `dpl_8YmnexHtHMt9289h5yAiMG2yo8u3` (`https://lbh-protocols-beta.vercel.app`). Live HTML shows Abx nav/home tile; production JS bundle contains cefazolin/educational brief payload. Protected legacy remained byte-identical at 213,467 bytes / SHA-256 `7c884c4657835598e68103e2fc77c6bc180f4553cb0ffee73933c7fcc359c795`.
