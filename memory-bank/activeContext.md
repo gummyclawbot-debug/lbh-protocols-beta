@@ -118,14 +118,23 @@ Keep the verified Adult IV Medication beta release stable and continue reconcili
 - Verified commit `865c0557ed40a5e0f6a59703d96d5047f6589d23` deployed only to beta as `dpl_4wrSasYYTU7TMKdZB8QxP2WrcABS`. Canonical beta and exact PDF passed production checks.
 - Protected legacy remained unchanged on `dpl_9B425JWD4PwPnxKM3sUQDPvfuXMa`, 213,467 bytes, SHA-256 `7c884c4657835598e68103e2fc77c6bc180f4553cb0ffee73933c7fcc359c795`.
 
+## 2026-12-05 — Antibiotic Coverages tab (Phase 1 shipping to beta)
+- Jarvis requested a new **Abx Coverage** teaching tab and will keep adding class briefs incrementally. Phase 1 = cephalosporin generations from his ICU pharmacist 90-second brief.
+- Provenance is **educational brief / staff teaching**, explicitly **not** LBH board/P&T protocol PDF. UI badges and `ANTIBIOTIC_COVERAGE_META` state this.
+- Implementation: `src/lib/antibiotic-coverage-data.ts` (+ tests), nav id `abx-coverage`, visual spectrum arc + agent cards + coverage matrix in `calculator-views.tsx`. NAV length 16.
+- Content pinned from brief: gens 1–5, cephamycins, BLI combos including meropenem-vaborbactam as listed, and a generic “newer cephalosporin / CRE” placeholder until he names the agent.
+- Local gates before ship: lint, typecheck, 99 tests, production build passed. No package.json change. Secret scan clean on feature files. Jarvis ordered live beta push.
+- Does not touch board-source protocol tabs, PDFs, or protected legacy.
+
 ## Exact next actions
-1. Await the next authoritative clinical source and ingest only one protocol at a time.
-2. Preserve fail-closed source-to-UI/test traceability, Pediatric isolation, and beta-only deployment boundaries.
-3. Keep the protected legacy response baseline at 213,467 bytes / SHA-256 `7c884c4657835598e68103e2fc77c6bc180f4553cb0ffee73933c7fcc359c795` until an explicitly authorized legacy change.
+1. Commit/push feature branch and deploy only to `lbh-protocols-beta`; verify Abx Coverage on canonical beta.
+2. Re-probe protected legacy byte identity (213,467 / `7c884c4657835598e68103e2fc77c6bc180f4553cb0ffee73933c7fcc359c795`).
+3. Await next antibiotic class brief to append; continue board PDFs one at a time for governed tabs.
 
 ## Hazards
 - Never link, deploy, alias, or promote against `lbh-protocols` legacy.
 - Do not infer clinical correctness from current source code; tests initially capture behavior, not approval.
 - Do not alter formula constants, cutoffs, medication rows, or recommendation text without source review and focused tests.
+- Do not relabel educational Abx Coverage content as board/P&T protocol without an approved source document.
 - Never store OIDC tokens, credentials, patient data, or PHI in Git or the Memory Bank.
 - Code, Git, provider state, tests, and live probes outrank this summary.

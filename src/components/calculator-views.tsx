@@ -39,6 +39,14 @@ import {
   THERAPEUTIC_SUBSTITUTION_PROTOCOL,
   type IvMedicationPopulation,
 } from "@/lib/protocols-data";
+import {
+  ANTIBIOTIC_COVERAGE_META,
+  CEPHALOSPORIN_GENERATIONS,
+  searchCephalosporinCoverage,
+  SPECTRUM_TAGS,
+  spectrumLabel,
+  type CephalosporinGeneration,
+} from "@/lib/antibiotic-coverage-data";
 import type { ViewId } from "@/types/patient";
 import { cn } from "@/lib/utils";
 
@@ -1077,6 +1085,321 @@ export function IvMedicationView({
   );
 }
 
+const CEPH_ACCENT: Record<
+  CephalosporinGeneration["accent"],
+  { bar: string; chip: string; ring: string; soft: string }
+> = {
+  rose: {
+    bar: "from-rose-500 to-rose-400",
+    chip: "border-rose-500/30 bg-rose-500/10 text-rose-950 dark:text-rose-100",
+    ring: "border-rose-500/40",
+    soft: "bg-rose-500/10",
+  },
+  orange: {
+    bar: "from-orange-500 to-amber-400",
+    chip: "border-orange-500/30 bg-orange-500/10 text-orange-950 dark:text-orange-100",
+    ring: "border-orange-500/40",
+    soft: "bg-orange-500/10",
+  },
+  amber: {
+    bar: "from-amber-500 to-yellow-400",
+    chip: "border-amber-500/30 bg-amber-500/10 text-amber-950 dark:text-amber-100",
+    ring: "border-amber-500/40",
+    soft: "bg-amber-500/10",
+  },
+  emerald: {
+    bar: "from-emerald-500 to-teal-400",
+    chip: "border-emerald-500/30 bg-emerald-500/10 text-emerald-950 dark:text-emerald-100",
+    ring: "border-emerald-500/40",
+    soft: "bg-emerald-500/10",
+  },
+  sky: {
+    bar: "from-sky-500 to-cyan-400",
+    chip: "border-sky-500/30 bg-sky-500/10 text-sky-950 dark:text-sky-100",
+    ring: "border-sky-500/40",
+    soft: "bg-sky-500/10",
+  },
+  violet: {
+    bar: "from-violet-500 to-fuchsia-400",
+    chip: "border-violet-500/30 bg-violet-500/10 text-violet-950 dark:text-violet-100",
+    ring: "border-violet-500/40",
+    soft: "bg-violet-500/10",
+  },
+  fuchsia: {
+    bar: "from-fuchsia-500 to-pink-400",
+    chip: "border-fuchsia-500/30 bg-fuchsia-500/10 text-fuchsia-950 dark:text-fuchsia-100",
+    ring: "border-fuchsia-500/40",
+    soft: "bg-fuchsia-500/10",
+  },
+  slate: {
+    bar: "from-slate-500 to-slate-400",
+    chip: "border-slate-500/30 bg-slate-500/10 text-slate-950 dark:text-slate-100",
+    ring: "border-slate-500/40",
+    soft: "bg-slate-500/10",
+  },
+};
+
+function AbxCoverageView() {
+  const [query, setQuery] = React.useState("");
+  const rows = searchCephalosporinCoverage(query);
+  const normalized = query.trim().toLowerCase();
+  const agentCount = rows.reduce((total, row) => total + row.agents.length, 0);
+  const totalAgents = CEPHALOSPORIN_GENERATIONS.reduce(
+    (total, generation) => total + generation.agents.length,
+    0,
+  );
+
+  return (
+    <Panel
+      title={`🦠 ${ANTIBIOTIC_COVERAGE_META.label}`}
+      description="Visual spectrum teaching board. Phase 1: cephalosporin generations from the ICU pharmacist brief. More classes can layer in as you send them."
+    >
+      <div className="space-y-5">
+        <section className="rounded-xl border border-amber-500/35 bg-amber-500/10 p-4">
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge variant="secondary">Educational brief</Badge>
+            <Badge variant="outline">Not board/P&amp;T protocol</Badge>
+            <span className="text-xs text-muted-foreground">Updated {ANTIBIOTIC_COVERAGE_META.updated}</span>
+          </div>
+          <p className="mt-2 text-sm leading-relaxed text-amber-950 dark:text-amber-100">
+            {ANTIBIOTIC_COVERAGE_META.authority}
+          </p>
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+            {ANTIBIOTIC_COVERAGE_META.disclaimer}
+          </p>
+        </section>
+
+        <section className="overflow-hidden rounded-xl border bg-gradient-to-br from-card via-card to-primary/5 p-4 shadow-sm">
+          <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <h3 className="text-sm font-semibold tracking-tight">Spectrum arc</h3>
+              <p className="text-xs text-muted-foreground">
+                How coverage generally shifts across cephalosporin generations
+              </p>
+            </div>
+            <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+              G+ → expanded G− → Pseudomonas → MRSA → MDR
+            </p>
+          </div>
+          <div className="mt-4 flex gap-2 overflow-x-auto pb-1">
+            {CEPHALOSPORIN_GENERATIONS.map((generation) => {
+              const accent = CEPH_ACCENT[generation.accent];
+              return (
+                <a
+                  key={generation.id}
+                  href={`#${generation.id}`}
+                  className={cn(
+                    "min-w-[9.5rem] flex-1 rounded-xl border p-3 transition-all hover:-translate-y-0.5 hover:shadow-md",
+                    accent.ring,
+                    accent.soft,
+                  )}
+                >
+                  <div className={cn("mb-2 h-1.5 rounded-full bg-gradient-to-r", accent.bar)} />
+                  <div className="text-[11px] font-semibold uppercase tracking-wide opacity-80">
+                    {generation.generation}
+                  </div>
+                  <div className="mt-0.5 text-sm font-semibold leading-snug">{generation.title}</div>
+                  <div className="mt-1 text-xs leading-snug text-muted-foreground">
+                    {generation.spectrumShift}
+                  </div>
+                </a>
+              );
+            })}
+          </div>
+        </section>
+
+        <section className="rounded-xl border bg-muted/25 p-4">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+            <div className="w-full max-w-xl space-y-1.5">
+              <Label htmlFor="abx-coverage-search">Search cephalosporins &amp; spectrum tags</Label>
+              <Input
+                id="abx-coverage-search"
+                type="search"
+                placeholder="e.g. cefepime, MRSA, Pseudomonas, cephamycin…"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+              />
+            </div>
+            <p className="text-xs text-muted-foreground sm:text-right" aria-live="polite">
+              {normalized
+                ? `${agentCount} ${agentCount === 1 ? "agent" : "agents"} · ${rows.length} ${rows.length === 1 ? "group" : "groups"}`
+                : `${totalAgents} agents · ${CEPHALOSPORIN_GENERATIONS.length} generation groups`}
+            </p>
+          </div>
+          <div className="mt-3 flex flex-wrap gap-1.5">
+            {SPECTRUM_TAGS.map((tag) => (
+              <button
+                key={tag.id}
+                type="button"
+                onClick={() => setQuery(tag.shortLabel === "EKP" ? "E. coli" : tag.label)}
+                className="rounded-full border bg-background px-2.5 py-1 text-[11px] font-medium text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground"
+              >
+                {tag.shortLabel}
+              </button>
+            ))}
+          </div>
+        </section>
+
+        {rows.length ? (
+          <div className="space-y-4">
+            {rows.map(({ generation, agents }) => {
+              const accent = CEPH_ACCENT[generation.accent];
+              return (
+                <article
+                  id={generation.id}
+                  key={generation.id}
+                  className={cn("scroll-mt-32 overflow-hidden rounded-xl border shadow-sm", accent.ring)}
+                >
+                  <header className={cn("border-b px-4 py-3", accent.soft)}>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span
+                        className={cn(
+                          "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold",
+                          accent.chip,
+                        )}
+                      >
+                        {generation.generation} gen
+                      </span>
+                      <h3 className="text-base font-semibold tracking-tight">{generation.title}</h3>
+                    </div>
+                    <p className="mt-1 text-sm text-muted-foreground">{generation.spectrumShift}</p>
+                    <p className="mt-2 text-sm leading-relaxed">{generation.summary}</p>
+                  </header>
+
+                  <div className="grid gap-3 p-4 sm:grid-cols-2 xl:grid-cols-3">
+                    {agents.map((agent) => (
+                      <div
+                        key={agent.id}
+                        className="flex flex-col rounded-xl border bg-card/80 p-3 shadow-sm transition-colors hover:border-primary/30"
+                      >
+                        <div className="flex flex-wrap items-start justify-between gap-2">
+                          <div>
+                            <h4 className="font-semibold leading-snug">{agent.name}</h4>
+                            {agent.subclass ? (
+                              <p className="mt-0.5 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+                                {agent.subclass}
+                              </p>
+                            ) : null}
+                          </div>
+                          <div className="flex flex-wrap gap-1">
+                            {agent.routes.map((route) => (
+                              <span
+                                key={route}
+                                className="rounded-md bg-primary/10 px-1.5 py-0.5 text-[10px] font-bold tracking-wide text-primary"
+                              >
+                                {route}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+
+                        <div className="mt-3 flex flex-wrap gap-1">
+                          {agent.spectrum.map((tagId) => (
+                            <span
+                              key={tagId}
+                              className={cn(
+                                "rounded-full border px-2 py-0.5 text-[11px] font-medium",
+                                accent.chip,
+                              )}
+                              title={spectrumLabel(tagId)}
+                            >
+                              {SPECTRUM_TAGS.find((tag) => tag.id === tagId)?.shortLabel ?? tagId}
+                            </span>
+                          ))}
+                        </div>
+
+                        <ul className="mt-3 space-y-1 text-xs leading-relaxed text-muted-foreground">
+                          {agent.highlights.map((highlight) => (
+                            <li key={highlight} className="flex gap-1.5">
+                              <span className="mt-1 size-1 shrink-0 rounded-full bg-primary/70" aria-hidden />
+                              <span>{highlight}</span>
+                            </li>
+                          ))}
+                        </ul>
+
+                        {agent.pearls?.length ? (
+                          <div className="mt-auto border-t pt-3">
+                            <p className="text-[10px] font-semibold uppercase tracking-wide text-primary">
+                              ICU pearls
+                            </p>
+                            <ul className="mt-1 space-y-1 text-xs leading-relaxed">
+                              {agent.pearls.map((pearl) => (
+                                <li key={pearl}>{pearl}</li>
+                              ))}
+                            </ul>
+                          </div>
+                        ) : null}
+                      </div>
+                    ))}
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">
+            No cephalosporin agents or generation text match “{query}”.
+          </div>
+        )}
+
+        <section className="overflow-x-auto rounded-xl border">
+          <div className="min-w-[720px] p-4">
+            <h3 className="text-sm font-semibold">Coverage matrix</h3>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Quick scan across generation groups. Filled cells mark teaching-level spectrum tags from the brief — not a susceptibility report.
+            </p>
+            <table className="mt-3 w-full border-collapse text-left text-xs">
+              <thead>
+                <tr className="border-b text-[10px] uppercase tracking-wide text-muted-foreground">
+                  <th className="sticky left-0 bg-card px-2 py-2">Group</th>
+                  {SPECTRUM_TAGS.map((tag) => (
+                    <th key={tag.id} className="px-1.5 py-2 text-center font-medium">
+                      {tag.shortLabel}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {CEPHALOSPORIN_GENERATIONS.map((generation) => {
+                  const present = new Set(generation.agents.flatMap((agent) => agent.spectrum));
+                  const accent = CEPH_ACCENT[generation.accent];
+                  return (
+                    <tr key={generation.id} className="border-b last:border-0">
+                      <th className="sticky left-0 bg-card px-2 py-2 text-left font-semibold">
+                        {generation.generation}
+                      </th>
+                      {SPECTRUM_TAGS.map((tag) => (
+                        <td key={tag.id} className="px-1.5 py-2 text-center">
+                          <span
+                            className={cn(
+                              "inline-flex size-6 items-center justify-center rounded-md border text-[10px] font-bold",
+                              present.has(tag.id)
+                                ? cn(accent.chip, "shadow-sm")
+                                : "border-transparent bg-muted/30 text-muted-foreground/40",
+                            )}
+                            title={`${generation.title}: ${tag.label}`}
+                            aria-label={`${generation.title} ${tag.label}: ${present.has(tag.id) ? "covered in brief" : "not highlighted"}`}
+                          >
+                            {present.has(tag.id) ? "●" : "·"}
+                          </span>
+                        </td>
+                      ))}
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <p className="text-center text-xs text-muted-foreground">
+          Next: send the next class (penicillins, carbapenems, BL/BLI pairs, etc.) and I’ll layer it into this tab the same way.
+        </p>
+      </div>
+    </Panel>
+  );
+}
+
 function ReferencesView() {
   return (
     <Panel
@@ -1298,6 +1621,7 @@ export function CalculatorViews({
         {view === "hiv" && <HivView />}
         {view === "dnt" && <DntView />}
         {view === "dnc" && <DncView />}
+        {view === "abx-coverage" && <AbxCoverageView />}
         {view === "references" && <ReferencesView />}
       </section>
     </div>

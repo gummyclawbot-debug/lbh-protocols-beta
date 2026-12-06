@@ -33,4 +33,5 @@ export type ViewId =
   | "hiv"
   | "dnt"
   | "dnc"
+  | "abx-coverage"
   | "references";

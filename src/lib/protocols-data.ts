@@ -1215,5 +1215,6 @@ export const NAV = [
   { id: "hiv" as const, label: "HIV Formulary", shortLabel: "HIV", emoji: "💊", description: "Preferred HIV regimens" },
   { id: "dnt" as const, label: "Do Not Tube", shortLabel: "DNT", emoji: "🚫", description: "Items not for pneumatic tube" },
   { id: "dnc" as const, label: "Do Not Crush", shortLabel: "DNC", emoji: "🚫", description: "Medications that must not be crushed" },
+  { id: "abx-coverage" as const, label: "Antibiotic Coverages", shortLabel: "Abx Coverage", emoji: "🦠", description: "Educational spectrum brief — cephalosporin generations first; expand by class" },
   { id: "references" as const, label: "References", shortLabel: "References", emoji: "📚", description: "Original approved institutional protocols" },
 ];
